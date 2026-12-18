@@ -29,7 +29,7 @@ article {
     color: var(--color-secondary);
   }
   img {
-    @apply w-lg mx-auto;
+    @apply w-lg lg:w-xl mx-auto rounded-md;
   }
   ul {
     @apply list-disc pl-5 mb-2;
@@ -83,5 +83,9 @@ article {
   }
   video {
     @apply w-full sm:w-lg md:w-xl aspect-video rounded-xl mx-auto mb-2;
+  }
+  code {
+    @apply px-1 py-0.5 text-sm rounded font-mono;
+    background-color: var(--color-bg-secondary);
   }
 }
