@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameCard from '../components/GameCard.astro';
+
+const games = (await getCollection('games')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<BaseLayout
+  title="Games"
+  description="Explore online games that Kyle likes to play"
+>
+  <div class="mb-12">
+    <h1 class="text-text text-5xl mb-4">Games</h1>
+    <p class="pr-8 sm:pr-0 sm:w-xl text-text-secondary font-sans">
+      Check out this list of games that I like to play online with my roommates.
+      Select a card to open the game in a new tab.
+    </p>
+  </div>
+  <div
+    class="mb-12 grid auto-rows-fr grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-4"
+  >
+    {games.map(({ data }) => <GameCard game={data} />)}
+  </div>
+</BaseLayout>
