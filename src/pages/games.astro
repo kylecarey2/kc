@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import GameCard from '../components/GameCard.astro';
+import LinkCard from '../components/LinkCard.astro';
 
 const games = (await getCollection('games')).sort(
   (a, b) => a.data.order - b.data.order,
@@ -34,7 +34,7 @@ const games = (await getCollection('games')).sort(
     </p>
   </div>
   <game-card-grid class="relative mb-4 flex flex-wrap gap-3 lg:gap-4">
-    {games.map(({ data }) => <GameCard game={data} />)}
+    {games.map(({ data }) => <LinkCard data={data} />)}
   </game-card-grid>
   <p class="mb-12 text-text-secondary font-sans">
     Reach out to <a
@@ -46,7 +46,7 @@ const games = (await getCollection('games')).sort(
 </BaseLayout>
 
 <script>
-  class GameCardGrid extends HTMLElement {
+  class LinkCardGrid extends HTMLElement {
     private lastWidth = 0;
     private resizeObserver = new ResizeObserver(() => this.fillRows());
 
@@ -118,7 +118,7 @@ const games = (await getCollection('games')).sort(
     }
   }
 
-  customElements.define('game-card-grid', GameCardGrid);
+  customElements.define('game-card-grid', LinkCardGrid);
 
   document.addEventListener('astro:page-load', () => {
     document
