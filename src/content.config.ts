@@ -16,6 +16,16 @@ const projects = defineCollection({
   }),
 });
 
+const experiments = defineCollection({
+  loader: file('./src/content/experiments/experiments.json'),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    url: z.string(),
+    date: z.iso.date().pipe(z.coerce.date()),
+  }),
+});
+
 const experiences = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/experiences' }),
   schema: ({ image }) =>
@@ -54,4 +64,4 @@ const games = defineCollection({
   }),
 });
 
-export const collections = { projects, experiences, blogs, games };
+export const collections = { projects, experiences, blogs, games, experiments };
