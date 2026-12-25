@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const projects = defineCollection({
@@ -39,4 +39,19 @@ const blogs = defineCollection({
   }),
 });
 
-export const collections = { projects, experiences, blogs };
+const games = defineCollection({
+  loader: file('./src/content/games/games.json', {
+    parser: (text) => {
+      const entries: Record<string, unknown>[] = JSON.parse(text);
+      return entries.map((entry, order) => ({ ...entry, order }));
+    },
+  }),
+  schema: z.object({
+    name: z.string(),
+    url: z.string(),
+    description: z.string(),
+    order: z.number().int().nonnegative(),
+  }),
+});
+
+export const collections = { projects, experiences, blogs, games };

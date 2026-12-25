@@ -1,0 +1,92 @@
+[
+  {
+    "id": "maptap",
+    "name": "MapTap",
+    "url": "https://maptap.gg/",
+    "description": "Select the given city on a map"
+  },
+  {
+    "id": "globle",
+    "name": "Globle",
+    "url": "https://globle-game.com/game",
+    "description": "Select the country of the day based off of previous distances"
+  },
+  {
+    "id": "krillion",
+    "name": "Krillion",
+    "url": "https://krillion.io/",
+    "description": "Pick the rarest answer for each category to find out how far down you can go"
+  },
+  {
+    "id": "dailyorbs",
+    "name": "Daily Orbs",
+    "url": "https://dailyorbs.com/",
+    "description": "Fill out the orbs with categorical questions"
+  },
+  {
+    "id": "connections",
+    "name": "Connections",
+    "url": "https://www.nytimes.com/games/connections",
+    "description": "Select the words that belong to the same category"
+  },
+  {
+    "id": "wonderhop",
+    "name": "Wonderhop",
+    "url": "https://wonderhop.io/",
+    "description": "Select the most common, rarest, oldest, and newest answers"
+  },
+  {
+    "id": "hundo",
+    "name": "Hundo",
+    "url": "https://mayhex.gg/hundo/",
+    "description": "Bet values based on trivia questions"
+  },
+  {
+    "id": "floored",
+    "name": "Floored",
+    "url": "https://playfloored.com/",
+    "description": "Pick the correct answer corresponding to the floor"
+  },
+  {
+    "id": "kabloom",
+    "name": "Kabloom",
+    "url": "https://kabloom.io/play/daily",
+    "description": "Select a unique answer for 8 questions"
+  },
+  {
+    "id": "gnarlyq",
+    "name": "GnarlyQ",
+    "url": "https://gnarlyq.com/",
+    "description": "Select the 5 answers that fit the topic"
+  },
+  {
+    "id": "costcodle",
+    "name": "Costcodle",
+    "url": "https://costcodle.com/?mode=classic",
+    "description": "Select the price of an item at Costco"
+  },
+  {
+    "id": "decoydle",
+    "name": "Decoydle",
+    "url": "https://decoydle.com/",
+    "description": "Select the number that corresponds to the fact"
+  },
+  {
+    "id": "eraly",
+    "name": "Eraly",
+    "url": "https://eraly.io/",
+    "description": "Pick the correct time that this happened"
+  },
+  {
+    "id": "wheresthatlogo",
+    "name": "Where's That Logo?",
+    "url": "https://www.gamedaygrid.app/games/wheres-that-logo",
+    "description": "Select the location of the map where the college logo is located"
+  },
+  {
+    "id": "namethatlogo",
+    "name": "Name That Logo",
+    "url": "https://www.gamedaygrid.app/games/name-that-logo",
+    "description": "Name the team based on a small portion of the logo"
+  }
+]
