@@ -19,11 +19,19 @@ const games = (await getCollection('games')).sort(
       night. Select a card to open the game in a new tab.
     </p>
     <button
-      onclick="alert('Open All Games')"
+      id="open-all-btn"
+      type="button"
+      title="*will need popups enabled"
       class="hidden md:inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-text transition-colors hover:bg-secondary select-none cursor-pointer"
     >
       Open All Games
     </button>
+    <p
+      id="open-all-status"
+      role="status"
+      class="font-sans text-sm text-secondary not-empty:mt-2"
+    >
+    </p>
   </div>
   <game-card-grid class="relative mb-4 flex flex-wrap gap-3 lg:gap-4">
     {games.map(({ data }) => <GameCard game={data} />)}
@@ -87,7 +95,7 @@ const games = (await getCollection('games')).sort(
       const minWidth = Math.max(minCardWidth, Math.ceil(pairWidth * 0.4));
       const widths = cards.map((card) => card.getBoundingClientRect().width);
       let remaining = width;
-      for (let i = 0; i + 1 < cards.length; i++) {
+      for (let i = 0; i < cards.length - 1; i++) {
         const first = widths[i];
         const second = widths[i + 1];
         if (first > remaining) remaining = width;
@@ -111,4 +119,39 @@ const games = (await getCollection('games')).sort(
   }
 
   customElements.define('game-card-grid', GameCardGrid);
+
+  document.addEventListener('astro:page-load', () => {
+    document
+      .getElementById('open-all-btn')
+      ?.addEventListener('click', openAllGames);
+  });
+
+  function openAllGames() {
+    // get all of the game card elements (the links part)
+    const links = document.querySelectorAll<HTMLAnchorElement>(
+      'game-card-grid > a[href]',
+    );
+    let blocked = false;
+    for (const { href } of links) {
+      const tab = window.open('about:blank', '_blank');
+      if (!tab) {
+        blocked = true;
+        continue; // may open others successfully so keep going
+      }
+
+      // open a blank tab so we can detect blocking and clear the opener before navigation
+      tab.opener = null;
+      tab.location.replace(href);
+    }
+
+    // set status/alert if popups aren't enabled
+    const status = document.getElementById('open-all-status');
+    if (status && blocked) {
+      status.textContent =
+        'Some tabs were blocked. Allow pop-ups for this site or open the games individually.';
+      alert('Allow popups for this site for this feature to work!');
+    } else if (status) {
+      status.textContent = '';
+    }
+  }
 </script>
