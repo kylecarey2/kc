@@ -14,10 +14,10 @@ const { game }: Props = Astro.props;
   href={game.url}
   target="_blank"
   rel="noopener noreferrer"
-  class="group block rounded-xl border border-border bg-bg-secondary p-4 transition-colors hover:border-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+  class="group block w-max min-w-0 max-w-full shrink-0 rounded-xl border border-border bg-bg-secondary p-3 wrap-anywhere transition-colors hover:border-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary data-row-end:grow lg:p-4"
 >
-  <div class="mb-1 flex items-start justify-between gap-3">
-    <h2 class="text-lg text-text">{game.name}</h2>
+  <div class="mb-1 flex items-start justify-between gap-2 lg:gap-3">
+    <h2 class="text-base text-text lg:text-lg">{game.name}</h2>
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
@@ -25,7 +25,7 @@ const { game }: Props = Astro.props;
       stroke-width="1.5"
       stroke="currentColor"
       aria-hidden="true"
-      class="mt-1 size-5 shrink-0 text-text-muted transition-colors group-hover:text-secondary group-focus-visible:text-secondary"
+      class="mt-1 size-4 shrink-0 text-text-muted transition-colors group-hover:text-secondary group-focus-visible:text-secondary lg:size-5"
     >
       <path
         stroke-linecap="round"
