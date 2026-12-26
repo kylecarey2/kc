@@ -1,36 +1,268 @@
 ---
+import NavbarGlass from './NavbarGlass.astro';
+import SocialLinks from './SocialLinks.astro';
+
 interface Props {
   width: string;
 }
-const { width } = Astro.props as Props;
+const { width } = Astro.props;
+
+const links = [
+  { href: '/about', label: 'About' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/games', label: 'Games' },
+  { href: '/blogs', label: 'Blog' },
+];
 ---
 
 <nav
-  class="w-full py-8 sticky top-0 select-none backdrop-blur-lg bg-linear-to-t from-bg/20 to-bg/95 z-50"
-  transition:animate="none"
+  class="sticky top-0 z-50 h-(--navbar-height) w-full shrink-0 select-none [--navbar-height:4rem] md:[--navbar-height:6rem]"
+  data-navbar
 >
+  <NavbarGlass />
   <div
-    class={`mx-auto ${width} flex flex-row text-text justify-between items-center`}
+    class="menu-glass pointer-events-none absolute inset-x-0 top-0 hidden h-dvh bg-linear-to-b from-bg/90 via-bg/82 to-bg/75 backdrop-blur-2xl"
+    aria-hidden="true"
+    data-menu-glass
   >
-    <a class="text-2xl hover:text-text-secondary transition-colors" href="/"
-      >KC</a
+  </div>
+  <!-- keep the glass outside the transition scope so it can blur the page -->
+  <div
+    class={`relative mx-auto ${width} flex items-center justify-between text-text`}
+    transition:animate="none"
+  >
+    <div
+      class="navbar-header flex h-(--navbar-height) items-center justify-between"
     >
-    <ul class="flex flex-row gap-4">
-      <li>
-        <a class="hover:text-text-secondary transition-colors" href="/about"
-          >About</a
+      <a class="text-2xl transition-colors hover:text-text-secondary" href="/"
+        >KC</a
+      >
+      <button
+        class="menu-toggle -me-2.5 hidden size-11 cursor-pointer items-center justify-center rounded-md transition-colors hover:text-text-secondary"
+        type="button"
+        aria-label="Menu"
+        aria-expanded="false"
+        aria-controls="navbar-links"
+        data-menu-toggle
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          stroke-linecap="round"
+          class="menu-icon size-6"
+          aria-hidden="true"
         >
-      </li>
-      <li>
-        <a class="hover:text-text-secondary transition-colors" href="/projects"
-          >Projects</a
+          <path d="M3.75 12h16.5"></path>
+          <path d="M3.75 12h16.5"></path>
+          <path d="M3.75 12h16.5"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="navbar-links">
+      <ul class="menu-links flex gap-4">
+        {
+          links.map(({ href, label }) => (
+            <li>
+              <a
+                class="transition-colors hover:text-text-secondary"
+                href={href}
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="menu-social mx-auto mt-auto hidden shrink-0">
+        <div
+          class="flex items-center gap-1 rounded-2xl border border-text/10 bg-bg-secondary/60 p-1 shadow-md shadow-black/20"
+          role="group"
+          aria-label="Social and contact links"
         >
-      </li>
-      <li>
-        <a class="hover:text-text-secondary transition-colors" href="/blogs"
-          >Blog</a
-        >
-      </li>
-    </ul>
+          <SocialLinks
+            separators
+            linkClass="flex size-11 items-center justify-center rounded-full hover:bg-text/10 active:bg-text/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-secondary"
+          />
+        </div>
+      </div>
+    </div>
   </div>
 </nav>
+
+<style>
+  @reference '../styles/global.css';
+
+  :global(html:has([data-navbar][data-menu-open])) {
+    @apply overflow-hidden overscroll-none;
+  }
+
+  .menu-glass {
+    clip-path: inset(0 0 100% 0);
+    @apply motion-safe:transition-[clip-path] motion-safe:duration-300 motion-safe:ease-out;
+  }
+
+  [data-menu-open] .menu-glass {
+    clip-path: inset(0);
+  }
+
+  .menu-icon path {
+    @apply motion-safe:duration-200;
+  }
+
+  .menu-icon path:is(:first-child, :last-child) {
+    @apply origin-center motion-safe:transition-transform;
+  }
+
+  .menu-icon path:nth-child(2) {
+    @apply motion-safe:transition-opacity;
+  }
+
+  .menu-icon path:first-child {
+    translate: 0 -5.25px;
+  }
+
+  .menu-icon path:last-child {
+    translate: 0 5.25px;
+  }
+
+  [data-menu-open] .menu-icon {
+    path:first-child {
+      translate: 0 0;
+      @apply rotate-45;
+    }
+
+    path:nth-child(2) {
+      @apply opacity-0;
+    }
+
+    path:last-child {
+      translate: 0 0;
+      @apply -rotate-45;
+    }
+  }
+
+  /* link clicks close the menu without playing its animations */
+  [data-menu-instant] :is(.menu-glass, #navbar-links, .menu-icon path) {
+    transition: none;
+  }
+
+  @variant max-md {
+    [data-menu-ready] {
+      .navbar-header {
+        @apply w-full;
+      }
+
+      .menu-toggle {
+        @apply flex;
+      }
+
+      .menu-glass,
+      .menu-social {
+        @apply block;
+      }
+
+      .menu-social {
+        padding-bottom: max(
+          1.5rem,
+          calc(env(safe-area-inset-bottom) + 0.75rem)
+        );
+      }
+
+      #navbar-links {
+        @apply absolute inset-x-0 top-full flex h-[calc(100dvh-var(--navbar-height))] flex-col overflow-y-auto overscroll-contain;
+        @apply motion-safe:transition-[opacity,translate] motion-safe:duration-300 motion-safe:ease-out;
+      }
+
+      &:not([data-menu-open]) #navbar-links {
+        @apply pointer-events-none -translate-y-2 opacity-0;
+      }
+
+      .menu-links {
+        @apply shrink-0 flex-col gap-0 divide-y divide-text/10 px-4 py-8 sm:px-8;
+      }
+
+      .menu-links a {
+        @apply flex items-center justify-between py-4 text-[clamp(3rem,13vw,4.5rem)] leading-none tracking-tight focus-visible:-outline-offset-2;
+      }
+    }
+  }
+</style>
+
+<script>
+  const mobile = window.matchMedia('(width < 48rem)');
+  const findNavbar = (root = document) =>
+    root.querySelector<HTMLElement>('[data-navbar]');
+  const isOpen = (nav: Element) => nav.hasAttribute('data-menu-open');
+
+  function setMenuOpen(nav: Element, open: boolean, { instant = false } = {}) {
+    const toggle = nav.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const menu = nav.querySelector<HTMLElement>('#navbar-links');
+    if (!toggle || !menu) return;
+
+    nav.toggleAttribute('data-menu-instant', instant);
+    if (!open && mobile.matches && menu.contains(document.activeElement)) {
+      toggle.focus({ preventScroll: true });
+    }
+    nav.toggleAttribute('data-menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.inert = mobile.matches && !open;
+    document
+      .querySelectorAll<HTMLElement>('body > :is([data-page-content], footer)')
+      .forEach((element) => (element.inert = open));
+  }
+
+  function prepareNavbar(root = document) {
+    const nav = findNavbar(root);
+    if (!nav || nav.hasAttribute('data-menu-ready')) return;
+
+    nav
+      .querySelector('#navbar-links')
+      ?.toggleAttribute('inert', mobile.matches);
+    nav.setAttribute('data-menu-ready', '');
+    nav.addEventListener('click', (event) => {
+      const { target } = event;
+      if (!(target instanceof Element)) return;
+
+      if (target.closest('[data-menu-toggle]')) {
+        setMenuOpen(nav, !isOpen(nav));
+      } else if (
+        isOpen(nav) &&
+        !event.defaultPrevented &&
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey &&
+        target.closest('a[href]')
+      ) {
+        setMenuOpen(nav, false, { instant: true });
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => prepareNavbar());
+  document.addEventListener('astro:before-swap', ({ newDocument }) => {
+    const nav = findNavbar();
+    if (nav && isOpen(nav)) setMenuOpen(nav, false, { instant: true });
+
+    // prepare the new menu before the swap so the inline links don't flash
+    prepareNavbar(newDocument);
+  });
+
+  mobile.addEventListener('change', () => {
+    const nav = findNavbar();
+    if (nav) setMenuOpen(nav, false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const nav = findNavbar();
+    if (!nav || !isOpen(nav)) return;
+
+    event.preventDefault();
+    setMenuOpen(nav, false);
+  });
+</script>

@@ -1,0 +1,59 @@
+---
+// these layers fade at different heights to keep the edge soft
+const layers = [
+  ['2px', '0rem', 'var(--glass-fade)'],
+  ['3px', '0.25rem', '2.375rem'],
+  ['5px', '0.5rem', '2.75rem'],
+  ['6px', '0.75rem', '3.125rem'],
+  ['8px', '1rem', '3.5rem'],
+  ['10px', '1.5rem', 'var(--glass-ramp)'],
+  ['8px', 'var(--glass-ramp)', '100%'],
+];
+---
+
+<div
+  class="pointer-events-none absolute inset-x-0 top-0 -bottom-(--glass-fade) [--glass-fade:2rem] [--glass-ramp:4rem]"
+  aria-hidden="true"
+>
+  {
+    layers.map(([radius, start, end]) => (
+      <span
+        class="feather absolute inset-0 backdrop-blur-(--blur-radius)"
+        style={{
+          '--blur-radius': radius,
+          '--feather-start': start,
+          '--feather-end': end,
+        }}
+      />
+    ))
+  }
+  <div
+    class="feather absolute inset-0 bg-linear-to-t from-bg/70 from-(length:--glass-ramp) to-bg/95"
+  >
+  </div>
+</div>
+
+<style>
+  /* mask each layer so it can still blur the page behind it */
+  .feather {
+    --feather-start: 0rem;
+    --feather-end: var(--glass-ramp);
+    --feather-range: calc(var(--feather-end) - var(--feather-start));
+    mask-image: linear-gradient(
+      to top,
+      transparent var(--feather-start),
+      rgb(0 0 0 / 0.01)
+        calc(var(--feather-start) + var(--feather-range) * 0.0625),
+      rgb(0 0 0 / 0.04)
+        calc(var(--feather-start) + var(--feather-range) * 0.125),
+      rgb(0 0 0 / 0.15) calc(var(--feather-start) + var(--feather-range) * 0.25),
+      rgb(0 0 0 / 0.5) calc(var(--feather-start) + var(--feather-range) * 0.5),
+      rgb(0 0 0 / 0.85) calc(var(--feather-start) + var(--feather-range) * 0.75),
+      rgb(0 0 0 / 0.96)
+        calc(var(--feather-start) + var(--feather-range) * 0.875),
+      rgb(0 0 0 / 0.99)
+        calc(var(--feather-start) + var(--feather-range) * 0.9375),
+      black var(--feather-end)
+    );
+  }
+</style>

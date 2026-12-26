@@ -84,7 +84,7 @@ article {
   video {
     @apply w-full sm:w-lg md:w-xl aspect-video rounded-xl mx-auto mb-2;
   }
-  code {
+  code:not(pre code) {
     @apply px-1 py-0.5 text-sm rounded font-mono;
     background-color: var(--color-bg-secondary);
   }

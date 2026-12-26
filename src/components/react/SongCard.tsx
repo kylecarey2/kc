@@ -105,66 +105,65 @@ export default function SongCard() {
   };
 
   return (
-    <div className="relative max-w-full overflow-hidden p-4 bg-bg-secondary border-2 border-border rounded-2xl text-text">
-      <div className="flex flex-col sm:flex-row items-center gap-4 min-w-0">
-        <img
-          src={currentSong?.AlbumArt}
-          alt={currentSong?.Album}
-          loading="lazy"
-          className={`w-96 sm:size-28 shrink-0 rounded-2xl select-none ${!currentSong?.Playing && 'opacity-50s'}`}
-        />
-        <div className="w-full min-w-0 flex-1">
-          <div className="flex min-w-0 items-start gap-2">
-            <div className="relative min-w-0 flex-1">
-              <h1 className="no-scrollbar overflow-x-auto whitespace-nowrap pr-10 text-2xl">
-                {currentSong?.SongName}
-              </h1>
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-bg-secondary from-50% to-transparent" />
-            </div>
-            {/* Info */}
-            <div className="group relative z-20 mt-1 shrink-0">
-              <button
-                type="button"
-                aria-label="Currently listening to"
-                aria-expanded={infoOpen}
-                onClick={handleInfoClick}
-                className="flex size-6 items-center justify-center text-xs font-sans text-text-secondary transition-colors hover:text-text"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                  className="size-6"
+    <div className="@container relative max-w-full overflow-hidden rounded-2xl border-2 border-border bg-bg-secondary p-4 text-text">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 @md:flex @md:gap-4">
+        <div className="size-16 shrink-0 overflow-hidden rounded-xl bg-bg @md:size-28 @md:rounded-2xl @md:bg-transparent">
+          {currentSong?.AlbumArt && (
+            <img
+              src={currentSong.AlbumArt}
+              alt={currentSong.Album}
+              loading="lazy"
+              className="size-full select-none object-cover @md:object-fill"
+            />
+          )}
+        </div>
+        <div className="contents @md:block @md:min-w-0 @md:flex-1">
+          <div className="min-w-0 @md:mb-2">
+            <div className="flex min-w-0 items-start gap-2">
+              <div className="relative min-w-0 flex-1">
+                <h1 className="no-scrollbar overflow-x-auto pr-4 text-lg whitespace-nowrap @md:pr-10 @md:text-2xl">
+                  {currentSong?.SongName}
+                </h1>
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-linear-to-l from-bg-secondary to-transparent @md:w-10 @md:from-50%" />
+              </div>
+              <div className="group relative z-20 mt-1 shrink-0 hover:bg-bg/50 rounded-sm">
+                <button
+                  type="button"
+                  aria-label="Currently listening to"
+                  aria-expanded={infoOpen}
+                  onClick={handleInfoClick}
+                  className="flex size-6 items-center justify-center"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"
+                  <img
+                    src="/spotify.svg"
+                    alt=""
+                    loading="lazy"
+                    className="size-5 object-contain"
                   />
-                </svg>
-              </button>
-              <div
-                className={`pointer-events-none absolute right-0 top-full mt-2 whitespace-nowrap rounded bg-bg p-2 font-sans text-xs text-text-secondary shadow-lg transition-opacity sm:opacity-0 sm:group-hover:opacity-100 ${
-                  infoOpen ? 'opacity-100' : 'opacity-0'
-                }`}
-              >
-                What I'm listening to on Spotify
+                </button>
+                <div
+                  className={`pointer-events-none absolute right-0 top-full mt-2 whitespace-nowrap rounded bg-bg p-2 font-sans text-xs text-text-secondary shadow-lg transition-opacity sm:opacity-0 sm:group-hover:opacity-100 ${
+                    infoOpen ? 'opacity-100' : 'opacity-0'
+                  }`}
+                >
+                  What I'm listening to on Spotify
+                </div>
               </div>
             </div>
+            <div className="relative min-w-0">
+              <p className="no-scrollbar overflow-x-auto pr-4 font-sans text-sm whitespace-nowrap text-text-secondary @md:pr-10 @md:text-lg">
+                {artistText}
+              </p>
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-4 bg-linear-to-l from-bg-secondary to-transparent @md:w-10 @md:from-50%" />
+            </div>
           </div>
-          <div className="relative min-w-0 mb-2">
-            <p className="no-scrollbar overflow-x-auto whitespace-nowrap pr-10 font-sans text-text-secondary text-lg">
-              {artistText}
-            </p>
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-bg-secondary from-50% to-transparent" />
+          <div className="col-span-2">
+            <ProgressBar
+              progress={currentSong?.Progress ?? 0}
+              duration={currentSong?.Duration ?? 0}
+              playing={currentSong?.Playing ?? false}
+            />
           </div>
-          <ProgressBar
-            progress={currentSong?.Progress ?? 0}
-            duration={currentSong?.Duration ?? 0}
-            playing={currentSong?.Playing ?? false}
-          />
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import GameCard from '../components/GameCard.astro';
+import LinkCard from '../components/LinkCard.astro';
 
 const games = (await getCollection('games')).sort(
   (a, b) => a.data.order - b.data.order,
@@ -15,14 +15,14 @@ const games = (await getCollection('games')).sort(
   <div class="mb-12">
     <h1 class="text-text text-5xl mb-4">Games</h1>
     <p class="pr-8 mb-4 sm:pr-0 sm:w-xl text-text-secondary font-sans">
-      Check out this list of games that I like to play with my roommates at
+      Check out this list of games that my roommates and I like to play at
       night. Select a card to open the game in a new tab.
     </p>
     <button
       id="open-all-btn"
       type="button"
       title="*will need popups enabled"
-      class="hidden md:inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-text transition-colors hover:bg-secondary select-none cursor-pointer"
+      class="hidden md:inline-flex shrink-0 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-bg font-sans tracking-tight transition-colors hover:bg-secondary select-none cursor-pointer"
     >
       Open All Games
     </button>
@@ -34,7 +34,7 @@ const games = (await getCollection('games')).sort(
     </p>
   </div>
   <game-card-grid class="relative mb-4 flex flex-wrap gap-3 lg:gap-4">
-    {games.map(({ data }) => <GameCard game={data} />)}
+    {games.map(({ data }) => <LinkCard data={data} />)}
   </game-card-grid>
   <p class="mb-12 text-text-secondary font-sans">
     Reach out to <a
@@ -46,7 +46,7 @@ const games = (await getCollection('games')).sort(
 </BaseLayout>
 
 <script>
-  class GameCardGrid extends HTMLElement {
+  class LinkCardGrid extends HTMLElement {
     private lastWidth = 0;
     private resizeObserver = new ResizeObserver(() => this.fillRows());
 
@@ -118,7 +118,7 @@ const games = (await getCollection('games')).sort(
     }
   }
 
-  customElements.define('game-card-grid', GameCardGrid);
+  customElements.define('game-card-grid', LinkCardGrid);
 
   document.addEventListener('astro:page-load', () => {
     document

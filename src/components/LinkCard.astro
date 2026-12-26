@@ -1,23 +1,23 @@
 ---
 interface Props {
-  game: {
+  data: {
     name: string;
     url: string;
     description: string;
   };
 }
 
-const { game }: Props = Astro.props;
+const { data }: Props = Astro.props;
 ---
 
 <a
-  href={game.url}
+  href={data.url}
   target="_blank"
   rel="noopener noreferrer"
   class="group block w-max min-w-0 max-w-full shrink-0 rounded-xl border border-border bg-bg-secondary p-3 wrap-anywhere transition-colors hover:border-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary data-row-end:grow lg:p-4"
 >
   <div class="mb-1 flex items-start justify-between gap-2 lg:gap-3">
-    <h2 class="text-base text-text lg:text-lg">{game.name}</h2>
+    <h2 class="text-base text-text lg:text-lg">{data.name}</h2>
     <svg
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
@@ -33,6 +33,6 @@ const { game }: Props = Astro.props;
         d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25"></path>
     </svg>
   </div>
-  <p class="font-sans text-sm text-text-secondary">{game.description}</p>
+  <p class="font-sans text-sm text-text-secondary">{data.description}</p>
   <span class="sr-only">(opens in a new tab)</span>
 </a>
