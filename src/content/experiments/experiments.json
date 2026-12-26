@@ -1,0 +1,26 @@
+{
+  "cal-fixer": {
+    "title": "Calendar Fixer",
+    "description": "A program to fix the wrongly generated schedule calendars from the GO OHIO app.",
+    "url": "https://github.com/kylecarey2/daylight-savings-cal-fixer",
+    "date": "2024-11-01"
+  },
+  "weighted-items": {
+    "title": "Weighted Items",
+    "description": "A C++ library that allows you to create items with weight to test random algorithms.",
+    "url": "https://github.com/kylecarey2/weighted-items",
+    "date": "2025-03-17"
+  },
+  "gemini-bot": {
+    "title": "Gemini API Bot",
+    "description": "A bot, made for CS 3560, that uses the Google Gemini API to generate responses.",
+    "url": "https://github.com/kylecarey2/gemini-ai-bot",
+    "date": "2025-10-30"
+  },
+  "banknote-model": {
+    "title": "Banknote Authentication Classification",
+    "description": "A machine learning model to classify banknotes as authentic or fraudulent.",
+    "url": "https://github.com/kylecarey2/banknote-fraud-model",
+    "date": "2026-10-17"
+  }
+}

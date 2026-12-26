@@ -232,11 +232,9 @@ const sortedExperiences = experiences.sort((a, b) => {
     </div>
   </div>
   <hr class="text-bg-secondary mb-12 rounded-xl" />
-  <div class="mb-12">
-    <div class="flex flex-row justify-center">
-      <div class="w-96 sm:w-xl">
-        <SongCard client:idle />
-      </div>
+  <div class="mb-12 flex flex-wrap items-start justify-center gap-4">
+    <div class="min-w-0 max-w-xl flex-[1_1_22rem]">
+      <SongCard client:idle />
     </div>
   </div>
   <div class="mb-12">
