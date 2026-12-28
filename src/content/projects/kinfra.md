@@ -12,7 +12,7 @@ date: 2026-12-16
 
 Kinfra is a deployment tool I built for the Docker Compose apps I host on an Oracle Cloud VM. When I merge a pull request on GitHub, Kinfra picks up the change and deploys it on the same server I was already using. I don't have to log in and rebuild the app myself.
 
-Read [how I built it](/blogs/building-kinfra) or checkout the [GitHub repo](https://github.com/kylecarey2/kinfra) for more details.
+Read [how I built it](/blog/building-kinfra) or checkout the [GitHub repo](https://github.com/kylecarey2/kinfra) for more details.
 
 # Process
 

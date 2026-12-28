@@ -23,7 +23,7 @@ const months = [
 ];
 ---
 
-<BaseLayout title="Blogs">
+<BaseLayout title="Blog">
   <div class="mb-12">
     <h1 class="text-text text-5xl mb-4">Blog Posts</h1>
     <p class="pr-8 sm:pr-0 sm:w-xl text-text-secondary font-sans">
@@ -36,7 +36,7 @@ const months = [
         {posts.map((post, idx) => (
           <>
             <a
-              href={`/blogs/${post.id}`}
+              href={`/blog/${post.id}`}
               class="rounded-lg bg-bg-secondary p-4 cursor-pointer border border-border hover:border-secondary transition-colors"
             >
               <div class="mb-2 flex flex-row gap-2 items-center justify-between">
