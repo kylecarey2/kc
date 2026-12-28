@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 
 export interface TerminalData {
   user: string;
   machine: string;
   events: {
-    // command types character by character and output appears in one chunk
+    // wait advances playback without adding a transcript line
     type: string;
     text: string;
     // delay before this event in milliseconds
@@ -14,6 +14,9 @@ export interface TerminalData {
 
 interface Props {
   data: TerminalData;
+  // live sessions begin immediately and do not animate command typing
+  live?: boolean;
+  onProgress?: (completedEvents: number) => void;
   onReplayReadyChange?: (ready: boolean) => void;
 }
 
@@ -82,7 +85,12 @@ function renderOutput(text: string) {
   return chunks;
 }
 
-export default function Terminal({ data, onReplayReadyChange }: Props) {
+function Terminal({
+  data,
+  live = false,
+  onProgress,
+  onReplayReadyChange,
+}: Props) {
   const { user, machine, events } = data;
   const transcript = useMemo(
     () =>
@@ -94,9 +102,10 @@ export default function Terminal({ data, onReplayReadyChange }: Props) {
   const terminal = useRef<HTMLDivElement>(null);
   const followOutput = useRef(true);
   const [inView, setInView] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
   const [{ index, typed }, setProgress] = useState({ index: 0, typed: 0 });
   const event = events[index];
+  const completedEvents = reducedMotion ? events.length : index;
   const replayReady = !event && !reducedMotion && events.length > 0;
   const prompt = (
     <span className="text-primary">{`${user}@${machine}:~$ `}</span>
@@ -104,51 +113,43 @@ export default function Terminal({ data, onReplayReadyChange }: Props) {
 
   useEffect(() => {
     const panel = terminal.current;
-    if (!panel) return;
-    if (!('IntersectionObserver' in window)) {
-      setInView(true);
-      return;
-    }
+    if (!panel || live) return;
 
     const observer = new IntersectionObserver(([entry]) => {
       setInView(entry.isIntersecting);
     });
     observer.observe(panel);
     return () => observer.disconnect();
+  }, [live]);
+
+  useEffect(() => {
+    setReducedMotion(
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    if (!inView || reducedMotion || !event) return;
+    if ((!live && !inView) || reducedMotion !== false || !event) return;
 
     const delay =
       typed === 0
         ? (event.time ?? 300)
         : keyDelay * (0.4 + Math.random() * 0.8);
     const timer = window.setTimeout(() => {
-      if (event.type === 'command' && typed < event.text.length) {
+      if (!live && event.type === 'command' && typed < event.text.length) {
         // advance by a full unicode code point
         const next =
           typed + ((event.text.codePointAt(typed) ?? 0) > 0xffff ? 2 : 1);
-        setProgress(
-          next < event.text.length
-            ? { index, typed: next }
-            : { index: index + 1, typed: 0 },
-        );
-      } else {
-        setProgress({ index: index + 1, typed: 0 });
+        if (next < event.text.length) {
+          setProgress({ index, typed: next });
+          return;
+        }
       }
+      setProgress({ index: index + 1, typed: 0 });
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [event, index, inView, reducedMotion, typed]);
+  }, [event, index, inView, live, reducedMotion, typed]);
 
   useEffect(() => {
     const panel = terminal.current;
@@ -156,6 +157,10 @@ export default function Terminal({ data, onReplayReadyChange }: Props) {
       panel.scrollTop = panel.scrollHeight;
     }
   }, [index, reducedMotion, typed]);
+
+  useEffect(() => {
+    onProgress?.(completedEvents);
+  }, [completedEvents, onProgress]);
 
   useEffect(() => {
     onReplayReadyChange?.(replayReady);
@@ -167,19 +172,21 @@ export default function Terminal({ data, onReplayReadyChange }: Props) {
       role="region"
       aria-label="Terminal transcript"
       tabIndex={0}
-      className="h-48 overflow-y-auto rounded-lg border border-border bg-bg p-3 font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap text-text-secondary scrollbar-gutter-stable focus-visible:outline-2 focus-visible:outline-primary sm:h-56 sm:text-sm"
+      className="h-48 overflow-y-auto rounded-lg border border-border bg-bg p-3 font-mono text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap text-text-secondary scrollbar-thin [scrollbar-color:var(--color-text-muted)_transparent] focus-visible:outline-2 focus-visible:outline-primary sm:h-56 sm:text-sm"
       onScroll={({ currentTarget: panel }) => {
         followOutput.current =
           panel.scrollHeight - panel.clientHeight - panel.scrollTop < 2;
       }}
     >
-      {events.slice(0, reducedMotion ? events.length : index).map((line, i) => (
-        <div key={i} className="min-h-lh">
-          {line.type === 'command' && prompt}
-          {transcript[i]}
-        </div>
-      ))}
-      {!reducedMotion && event?.type === 'command' && (
+      {events.slice(0, completedEvents).map((line, i) =>
+        line.type === 'wait' ? null : (
+          <div key={i} className="min-h-lh">
+            {line.type === 'command' && prompt}
+            {transcript[i]}
+          </div>
+        ),
+      )}
+      {!live && !reducedMotion && event?.type === 'command' && (
         <div>
           {prompt}
           {event.text.slice(0, typed)}
@@ -188,3 +195,5 @@ export default function Terminal({ data, onReplayReadyChange }: Props) {
     </div>
   );
 }
+
+export default memo(Terminal);
