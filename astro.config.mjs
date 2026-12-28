@@ -1,20 +1,21 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
-
 import tailwindcss from '@tailwindcss/vite';
-
 import react from '@astrojs/react';
-
 import mdx from '@astrojs/mdx';
-
 import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://kylecarey.com',
+  trailingSlash: 'never',
+  build: {
+    format: 'file',
+  },
+
   vite: {
     plugins: [tailwindcss()],
   },
-  site: 'https://kylecarey.com',
   integrations: [react(), mdx(), sitemap()],
   fonts: [
     {

@@ -6,11 +6,20 @@ import Footer from '../components/Footer.astro';
 import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 
+const pathname =
+  Astro.url.pathname
+    .replace(/\/index\.html$/, '/')
+    .replace(/\.html$/, '')
+    .replace(/\/+$/, '') || '/';
+
+const canonicalURL = new URL(pathname, Astro.site);
+
+const width = 'w-full px-4 sm:px-8 md:w-2xl md:px-0 lg:w-[932px] lg:px-0'; // edit this further by specifying different values for different screen sizes 928
+
 const {
   title,
   description = 'Kyle Carey portfolio: software engineering projects, and experience in AI, distributed systems, and web development.',
 } = Astro.props;
-const width = 'w-full px-4 sm:px-8 md:w-2xl md:px-0 lg:w-[932px] lg:px-0'; // edit this further by specifying different values for different screen sizes 928
 ---
 
 <html lang="en">
@@ -18,6 +27,8 @@ const width = 'w-full px-4 sm:px-8 md:w-2xl md:px-0 lg:w-[932px] lg:px-0'; // ed
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
+    <link rel="canonical" href={canonicalURL.href} />
+    <meta property="og:url" content={canonicalURL.href} />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
