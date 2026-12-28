@@ -1,0 +1,81 @@
+{
+  "user": "kyle",
+  "machine": "oci-vps",
+  "events": [
+    {
+      "type": "command",
+      "text": "kinfra add github.com/kylecarey2/kygle --no-env --deploy",
+      "time": 300
+    },
+    {
+      "type": "output",
+      "text": "\u001b[34m[!]\u001b[0m Adding application",
+      "time": 24
+    },
+    {
+      "type": "output",
+      "text": "\u001b[32m[S]\u001b[0m Cloned repository",
+      "time": 639
+    },
+    {
+      "type": "output",
+      "text": "\u001b[32m[S]\u001b[0m kygle: Read kinfra.yaml",
+      "time": 8
+    },
+    {
+      "type": "output",
+      "text": "\u001b[32m[S]\u001b[0m kygle: Found compose.yaml on branch main",
+      "time": 564
+    },
+    {
+      "type": "output",
+      "text": "\u001b[32m[S]\u001b[0m kygle: Prepared environment file",
+      "time": 4
+    },
+    {
+      "type": "output",
+      "text": "\u001b[34m[!]\u001b[0m kygle: Deploying containers",
+      "time": 13
+    },
+    {
+      "type": "output",
+      "text": "\u001b[34m[!]\u001b[0m kygle: Preparing Compose networking override",
+      "time": 0
+    },
+    {
+      "type": "output",
+      "text": "\u001b[34m[!]\u001b[0m kygle: Starting containers and waiting for startup",
+      "time": 581
+    },
+    {
+      "type": "output",
+      "text": "\u001b[32m[S]\u001b[0m kygle: Deployed containers\n\u001b[34m[!]\u001b[0m kygle: Updating Caddy proxy configuration",
+      "time": 2118
+    },
+    {
+      "type": "output",
+      "text": "\u001b[33m[W]\u001b[0m Caddy is not running; run kinfra caddy up to apply the current proxy configuration\n\u001b[32m[S]\u001b[0m kygle: Updated Caddy proxy configuration",
+      "time": 82
+    },
+    {
+      "type": "output",
+      "text": "\u001b[32m[S]\u001b[0m kygle: Added and deployed application",
+      "time": 6
+    },
+    {
+      "type": "command",
+      "text": "kinfra caddy up",
+      "time": 700
+    },
+    {
+      "type": "output",
+      "text": "\u001b[34m[!]\u001b[0m Starting Caddy",
+      "time": 11
+    },
+    {
+      "type": "output",
+      "text": "\u001b[32m[S]\u001b[0m Caddy is up and running",
+      "time": 2337
+    }
+  ]
+}
