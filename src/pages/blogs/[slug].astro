@@ -31,7 +31,7 @@ const months = [
   'November',
   'December',
 ];
-const formattedDate = `${months[entry.data.date.getMonth()]} ${entry.data.date.getDate() + 1}, ${entry.data.date.getFullYear()}`;
+const formattedDate = `${months[entry.data.date.getMonth()]} ${entry.data.date.getDate()}, ${entry.data.date.getFullYear()}`;
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.description}>
