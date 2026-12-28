@@ -4,7 +4,7 @@
   "events": [
     {
       "type": "command",
-      "text": "kinfra add https://github.com/kylecarey2/kygle --no-env --deploy",
+      "text": "kinfra add github.com/kylecarey2/kygle --no-env --deploy",
       "time": 300
     },
     {

@@ -1,0 +1,202 @@
+---
+title: 'Building Kinfra'
+description: 'How I built an automated deployment tool that is responsible for managing all of my hosted applications.'
+date: 2026-12-28
+tags: ['go', 'infrastructure']
+---
+
+import KinfraSyncSimulator from '../../components/react/blogs/KinfraSyncSimulator.tsx';
+import TerminalDemo from '../../components/react/TerminalDemo.tsx';
+import data from '../../../public/data/terminal/kinfra.json';
+
+Deploying my applications used to be a pain. A small change that would take me a couple of minutes to make on Kygle could take me another 15 minutes to get onto my server. Adding a new application to my server was even worse, often taking upwards of 45 minutes.
+
+Over the course of about a month and a half, I built Kinfra, a self-hosted deployment tool that is now responsible for managing all of my hosted applications. Adding a new app takes me roughly 5 minutes, and deploying changes to my existing apps no longer requires any manual deployment work.
+
+Here's what adding an application looks like now:
+
+<div class="lg:w-3xl mx-auto">
+  <TerminalDemo client:visible name="Adding an Application" data={data} />
+</div>
+
+Once an application has been added to Kinfra, I don't even have to SSH (login) into my server to deploy changes to it. I can merge a pull request on GitHub, and Kinfra takes care of the rest. To understand why this has been such a big improvement for me, let's take a look at how I was hosting my applications before Kinfra.
+
+## How I Was Hosting My Applications
+
+Many of my projects are hosted using an [always-free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) virtual private server (VPS) from Oracle Cloud Infrastructure (OCI). My applications don't receive a ton of traffic, so I rarely run into issues with the compute resources that this one machine provides. I personally don't need anything more than that.
+
+All of my applications are containerized using Docker, which allows me to run them in a consistent environment both on my laptop and on my server. I use [Docker Compose](https://docs.docker.com/compose/) to define how all the services that make up an app (like a frontend and backend) are run.
+
+Since I host many different websites on the same machine, I also use what's called a [reverse proxy](https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/). I can point a bunch of different domains at the same IP address (the IP address of my VPS), and the reverse proxy is responsible for forwarding requests to the correct application based on the domain that was requested. At the time, I was using Nginx for this and Certbot to provision my TLS certificates (which allow the sites to be accessed over HTTPS).
+
+## My Previous Process
+
+So, with that setup in mind, here's roughly what I had to do any time I wanted to add a new application to my VPS:
+
+1. Zip up my code.
+2. Upload the ZIP file to the server using SFTP.
+3. SSH into the server and unzip it.
+4. Point the new domain at my server and configure Nginx to route traffic to the new app.
+5. Add the new application's services to the master Docker Compose file on the server.
+6. Provision TLS certificates using Certbot.
+7. Start the new containers and verify that everything worked.
+
+Note that I had one Docker Compose file that defined pretty much everything running on my server. Even though all of my applications were in their own repositories on GitHub, that separation didn't really exist once they were deployed. There were multiple times when I was trying to make changes to one application and unintentionally took down another, completely unrelated application.
+
+Making changes to existing apps wasn't much better. I'd make a small change to Kygle, zip the project up again, upload it, and go through the process of rebuilding and starting the containers. The code on my laptop, the code on GitHub, and the code actually running on the server could all get out of sync with one another.
+
+There were times when I'd put off making a small improvement to one of my applications because I didn't feel like going through the hassle of deploying it. That's what motivated me to start working on Kinfra.
+
+## Automating Deployments
+
+The first thing I wanted to automate was the process of getting changes from GitHub onto my server. Many hosting platforms already provide this functionality, and I looked into a few self-hosted alternatives, namely Coolify and Dokku, as well as using GitHub Actions. I could certainly accomplish what I wanted with some of these tools, but standing up an entire platform for a few low-traffic applications felt a little excessive. And simply using GitHub Actions to rebuild my containers wouldn't solve the other issues I was having with how my apps were hosted.
+
+I already host all of my code on GitHub, so it made sense for GitHub to be the source of truth for what was running on my server. I wanted to be able to merge a pull request into my main branch and have the server take care of the deployment for me.
+
+### Checking for Changes
+
+There were two ways I considered doing this: polling GitHub for changes or using webhooks. With polling, my server periodically checks GitHub for new commits. With webhooks, GitHub would notify a service I host any time there's a push to one of my repositories.
+
+While webhooks would let me deploy changes almost immediately, I'd have to have a service continuously running to receive and verify those requests. I wasn't particularly concerned with the difference between a change going live in a few seconds and a change going live in a couple of minutes. I decided to use a systemd timer to run `kinfra sync` roughly every two minutes instead (the timer waits for the previous sync to finish). Kinfra itself doesn't need to be a long-running process, and I don't have to expose another service to the internet. For my private repositories, Kinfra only needs a read-only GitHub token.
+
+I also didn't want to be downloading all of my repositories every two minutes just to find out that nothing had changed. Git has a command, `git ls-remote`, that allows me to retrieve the commit SHA (essentially an identifier for a specific version of my code) of a branch without having to pull down the repository. Kinfra can compare that SHA with the one it last successfully deployed to determine whether it needs to do anything.
+
+If there is a change, Kinfra shallow-fetches that specific commit (rather than pulling down the whole history of the repo). This is an important distinction. If another commit gets pushed after Kinfra checks the branch, I don't want it unknowingly building a different version of the code. That new commit can get picked up on the next sync.
+
+A normal sync, with no changes to any of my apps, takes around 250ms with my current setup, so polling every two minutes isn't particularly expensive.
+
+Try clicking _Run Sync_ before pushing anything. Then push a commit to one app and run it again to see what happens. The demo also runs a sync every 15 seconds instead of every two minutes.
+
+<div class="lg:w-3xl mx-auto">
+  <KinfraSyncSimulator client:visible />
+</div>
+
+Detecting changes, though, is only one part of the deployment process. Once Kinfra knows that an application needs to be updated, it still needs to prepare and rebuild the application while managing its configuration, persistent data, and networking.
+
+### Defining How an Application Is Deployed
+
+One of the things I wanted to get away from was having a bunch of deployment configuration for all my apps living together on my server. I wanted each repository to contain the information necessary to deploy that application.
+
+I went with a declarative YAML configuration at the root of each repository, called `kinfra.yaml`. Initially, there wasn't a whole lot that Kinfra needed to know about an application:
+
+```yaml
+name: my-app
+branch: main
+compose: compose.yaml
+```
+
+This tells Kinfra what the application is called, which branch of the repository to watch for changes, and which Docker Compose file to use to run the app. The nice part about having this file in the repository itself is that changes to how an app is deployed can go through the same process as changes to the application code.
+
+Kinfra also runs each application as its own Compose project, so rebuilding Kygle no longer means messing with the containers that run my other applications. Each app gets its own directory for persistent data and its own environment file on the server. For an app like Kygle, I obviously don't want my ~25GB SQLite database living alongside a checkout of code that Kinfra is constantly updating. I don't want to be committing production environment variables to GitHub either.
+
+Here's an example of how I can reference those locations in a Compose file:
+
+```yaml
+services:
+  backend:
+    env_file: ${KINFRA_ENV_FILE:-.env}
+    volumes:
+      - ${KINFRA_DATA_DIR:-./data}:/app/data
+```
+
+Kinfra provides the paths to the environment file and data directory at deployment time. If I'm developing locally, I can still just use my normal `.env` file and `./data` directory.
+
+At this point, I had a tool written in Go that could register my applications, check GitHub for changes, deploy them, and keep track of their deployment status. This was already a pretty big improvement over what I had before, but I realized that I had only really automated half of the work involved in adding an application.
+
+## There's More to Hosting Than Running Containers
+
+I could now get an application running on my server without much effort, but I still had to go into my Nginx configuration, make sure my containers were networked correctly, and deal with certificates if I wanted anyone to actually be able to access it.
+
+I wanted to be able to define how an application was exposed to the internet in its `kinfra.yaml` just like I could define how it was deployed.
+
+### Choosing Caddy
+
+I could have generated Nginx configurations using Kinfra and continued using Certbot for my certificates. Instead, I decided to use [Caddy](https://caddyserver.com/), mainly because of its [automatic HTTPS](https://caddyserver.com/docs/automatic-https) functionality. Caddy handles obtaining and renewing TLS certificates for my domains, so Kinfra doesn't need to be responsible for that. Its configuration is also very easy to read and generate.
+
+I also didn't want Kinfra to take away my ability to configure Caddy myself. The main Caddyfile imports separate configuration files that Kinfra generates for each application, so I can still modify the main file without Kinfra overwriting my changes. If I remove an app, Kinfra can simply remove the corresponding proxy file without modifying the configuration for any other app.
+
+### Networking the Applications
+
+The part I wanted to automate was pretty simple: when someone visits `kygle.xyz`, the request should go to the right part of Kygle without me having to update the server by hand.
+
+By default, Docker Compose creates a network for the services within a Compose project. This is great for keeping my applications separate, but now that every application has its own Compose project, how do I allow one instance of Caddy to communicate with all of them?
+
+Kinfra creates a shared Docker network that Caddy is connected to. When an application defines a service that needs to be accessible through Caddy, Kinfra connects that service to the shared network as well. The services can still communicate over their own app-specific networks like they did before. There's also no need to publish a separate port on the server for each service just so Caddy can reach it.
+
+In the diagram below, follow `kygle.xyz/api` from Caddy to Kygle's backend. My crawler doesn't need to receive any incoming requests, so it stays off the shared network.
+
+![How Kinfra configures networking and routes requests to applications](/images/blogs/building-kinfra/networking.png)
+
+One issue with sharing a network is that two completely unrelated apps can both have a service named `frontend`. How does Caddy know which one to forward a request to? Kinfra generates an app-specific network alias for each proxied service and uses that alias in the corresponding Caddy config.
+
+I also didn't want to force myself to use Kinfra when developing my applications locally. Rather than modifying the application's existing Compose file, Kinfra generates a Compose override file. Docker Compose allows multiple configuration files to be merged together, so Kinfra can supply the additional networking configuration at deployment time without that configuration ever being a part of the app's local development setup.
+
+To give you an idea of how this all comes together, here's an example of what a `kinfra.yaml` for an app like Kygle can look like:
+
+```yaml
+name: kygle
+branch: main
+compose: compose.yaml
+
+network:
+  proxies:
+    - domain: kygle.xyz
+      service: frontend
+      port: 80
+    - domain: kygle.xyz
+      service: backend
+      port: 8000
+      path: /api
+```
+
+In this example, I want requests to `kygle.xyz/api` (and anything under that path) to go to my backend, but I want all other requests to `kygle.xyz` to go to my frontend. The ports in this file are the ports the services listen on inside their containers.
+
+Kinfra uses this information to generate both the Compose override that connects these two services to Caddy's network and the Caddy configuration that tells Caddy how to route requests to them. For an app like my crawler, I can leave the `network` section out entirely.
+
+## What Happens When Things Go Wrong?
+
+One of the harder parts of building Kinfra was figuring out what it could undo if a deployment failed. Some things are much easier to undo than others, so the order matters:
+
+- **Invalid configuration.** Before touching the running containers, Kinfra validates `kinfra.yaml`, checks for conflicts with other apps, and asks Docker Compose to validate the config, including the generated override. If that fails, Kinfra tries to restore the previous checkout.
+- **Caddy fails to reload.** Kinfra waits for the new containers to be running (or healthy, if the app defines health checks) before updating Caddy's routes. If the reload fails, Kinfra tries to restore the previous proxy configuration. It doesn't roll back the containers.
+- **Retrying a failed commit.** I don't want Kinfra to tell me that an update was successful just because it checked out new code, so it tracks the attempted commit separately from the last successful one. It still syncs the rest of my apps and waits 15 minutes before retrying the same failed commit. If I push a fix, it can pick up the new commit on the next sync.
+
+![Detailed Kinfra deployment flow, including failure paths](/images/blogs/building-kinfra/deployment-flow.png)
+
+### Keeping State in Sync
+
+I also ran into some interesting problems regarding concurrency. Even though my systemd timer won't run two instances of `kinfra sync` at the same time, nothing prevents me from SSHing into my server and running `kinfra deploy` while a sync is in progress.
+
+Imagine if a sync was in the middle of building a Docker image and, in another process, I told Kinfra to deploy a different commit of that same application. The second instance could modify the files that Docker is using for the first build, among other things.
+
+Kinfra acquires an exclusive file lock before reading the state that it's going to operate on and holds that lock until the operation is finished. If I try to start a conflicting operation during that time, Kinfra simply lets me know that another operation is in progress. I also write the application state to a temporary file and rename the file into place, rather than directly overwriting it, so a command like `kinfra status` won't read a partially written state file.
+
+I decided to keep things simple and run deployments serially, rather than deploying multiple applications in parallel. There are resources that the applications share (the Caddy instance and Kinfra's state, for example). More importantly, I'm running all of these applications on a little VPS. I don't really want multiple Docker builds fighting for resources when they can just run one after the other.
+
+### Why I Didn't Implement Automated Rollbacks (or Zero-Downtime Deployments)
+
+Once Docker Compose starts making changes to the running containers, simply checking out the previous version of the code isn't enough to undo a deployment. There could be new containers running alongside old ones, and an application could have already modified its persistent data. The last successful commit that Kinfra records isn't necessarily a guarantee of what's running after a failed deployment.
+
+Implementing automated rollbacks and zero-downtime deployments would require quite a bit of additional work, like running versions of an app alongside one another, coordinating when traffic is switched over, and figuring out how to handle changes to application data. Given the types of applications I host, a little downtime during a deployment isn't a big deal to me. I'd rather have reasonable failure handling for the process I actually need than add a bunch of complexity to solve a problem I don't yet have.
+
+These things would be considerable feats to add, and at that point, Kinfra would become more of a platform than a tool, defeating the reason I set out to build this. I'd likely just use Dokku if I needed these things.
+
+## What I Ended Up With
+
+Once I've prepared a repo that doesn't need an environment file and pointed any necessary DNS records at my server, I can add and deploy it with:
+
+```bash
+kinfra add https://github.com/kylecarey2/my-app --no-env --deploy
+```
+
+I can still use the CLI to pause automatic deployments, deploy a specific commit, edit environment files, manage Caddy, and check the status and logs of my apps.
+
+I also created an [AI agent skill](https://github.com/kylecarey2/kinfra/tree/main/skills/kinfra-convert) to help convert existing applications to work with Kinfra. It worked really well when I was converting my own apps, especially since I wanted to retain the way I develop each of them locally.
+
+I still use the same VPS, I still use Docker Compose, and I still develop my applications the same way I did before. The biggest thing for me is that making a two-minute fix to Kygle is just a two-minute fix again.
+
+If you're interested in using Kinfra or reading more about it, you can check out the [GitHub repository](https://github.com/kylecarey2/kinfra) or my short [project write-up](https://kylecarey.com/projects/kinfra).
+
+---
+
+I hope you enjoyed this post, reach out to me with any questions/thoughts through any socials I have linked!

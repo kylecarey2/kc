@@ -29,13 +29,13 @@ article {
     color: var(--color-secondary);
   }
   img {
-    @apply w-lg lg:w-xl mx-auto rounded-md;
+    @apply lg:w-3xl mx-auto rounded-md;
   }
   ul {
-    @apply list-disc pl-5 mb-2;
+    @apply list-disc ml-8 lg:ml-13 mb-2;
   }
   ol {
-    @apply list-decimal pl-5 mb-2;
+    @apply list-decimal ml-8 lg:ml-13 mb-2;
   }
   hr {
     @apply my-2;
@@ -46,7 +46,7 @@ article {
     border-color: var(--color-border);
   }
   pre {
-    @apply mx-4 p-2 rounded my-2;
+    @apply lg:w-3xl mx-auto p-2 rounded my-2;
     ::selection {
       background-color: var(--color-text-muted);
     }
@@ -87,5 +87,9 @@ article {
   code:not(pre code) {
     @apply px-1 py-0.5 text-sm rounded font-mono;
     background-color: var(--color-bg-secondary);
+  }
+  strong {
+    @apply font-semibold;
+    color: var(--color-text);
   }
 }
